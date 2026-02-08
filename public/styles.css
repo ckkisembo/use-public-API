@@ -1,0 +1,9 @@
+
+body {
+    background-color: var(--bs-success-bg-subtle);
+    font-family: "Playwrite NZ Basic", cursive; 
+    font-optical-sizing: auto;
+    font-weight: 400; 
+    font-style: normal;
+}
+ 

@@ -1,0 +1,83 @@
+    <%- include("partials/header.ejs") %>
+    <div class="container">
+        <div class="px-4 pt-3 my-3 text-center border-bottom">
+            <div class="col-lg-10 mx-auto">
+                <h2 class="display-5 fw-bold text-body-emphasis container-fluid border rounded-3 my-4">Region or Sub-Region Specific</h2>
+                <p class="lead mb-4">You may already have relocated to a region or sub-region for study or work, and would like to find out more about the countries in the region</p>
+                <p class="lead mb-4">Commonly spoken languages or the currency of exchange are some of the parameters offered by the Rest Country API to collate information on a particular region.</p>
+                <p class="lead mb-4">Submit your entries in the form and the app will retrieve from the Rest Country API all applicable data and display some of the more interesting fields.</p>
+            </div>
+        </div>          
+        
+        <div class="overflow-hidden" style="max-height: 100vh;">
+            <% if (locals.showResults && locals.results) { %>  
+            <div class="container px-5"> 
+                <div class="alert alert-success">                                       
+                    <% if (commonType === 'currency') { %>
+                        <h4 class="text-center">Found <strong><%= count %></strong> countries that use the currency: <strong><%= commonValue %></strong></h4>
+                    <% } else if (commonType === 'language') { %>
+                        <h4 class="text-center">Found <strong><%= count %></strong> countries that use the language: <strong><%= commonValue %></strong></h4>
+                    <% } else if (commonType === 'region') { %>
+                        <h4 class="text-center">Found <strong><%= count %></strong> countries that in the region: <strong><%= commonValue %></strong></h4>
+                    <% } else if (commonType === 'subregion') { %>
+                        <h4 class="text-center">Found <strong><%= count %></strong> countries that in the sub-region: <strong><%= commonValue %></strong></h4>
+                    <% } %>
+                </div>                
+
+                <div class="table-responsive" style="max-height: 600px; overflow-y: auto;">
+                    <table class="table table-stripped">
+                        <thead>
+                            <tr>
+                                <th scope="col">Country</th>
+                                <th scope="col">Capital</th>    
+                                <th scope="col">Population</th>  
+                                <th scope="col">Maps</th> 
+                                <th scope="col">Flags</th>                           
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% results.forEach(country => { %>
+                                <tr>
+                                    <td><%= country.name.common, country.name.official %></td>
+                                    <td><%= Object.values(country.capital).join(", ") %></td>
+                                    <td><%= country.population %></td>
+                                    <td><a href="/common"><%= country.maps.googleMaps %></a></td>
+                                    <td><img src="<%= country.flags.png %>" alt="Flag" style="width: 40px;"></td>
+                                </tr>                                
+                            <% }) %>                            
+                        </tbody>
+                    </table>
+                </div>
+                <div class="mt-4 mb-5">
+                    <a href="/common" class="btn btn-success">New Search</a>
+                    <a href="/" class="btn btn-primary">Back to Home</a>
+                </div>                    
+
+            <% } else { %>
+                <form action="/common" method="POST">                    
+                    <h3 class="text-center border rounded-3 my-3">Search Countries by common features</h3>
+                    <div class="mb-3">                            
+                        <label for="commonType" class="form-label lead mb-4">Search by:</label>
+                        <select id="commonType" name="commonType" class="form-select" size="4" required>
+                            <option value="">Select an Option</option>
+                            <option value="language">Languages</option>
+                            <option value="currency">Currency</option>
+                            <option value="region">Region</option>
+                            <option value="subregion">Sub-Region</option>
+                        </select> <br>                           
+                    </div>  
+                    <div class="mb-3">
+                        <label for="commonValue" class="form-label">Enter Value:</label>
+                        <input type="text" id="commonValue" name="commonValue" class="form-control" placeholder="e.g., USD, Spanish, Europe, EastAfrica" required>
+                    </div>                       
+                    <input type="submit" class="btn btn-primary lead mb-4" value="Submit">                       
+                </form> 
+                <% if (locals.error) { %>
+                    <div class="alert alert-danger mt-3"><%= error %></div>
+                <% } %>
+            <% } %>
+            </div> 
+        </div>
+    </div>   
+
+    <%- include("partials/footer.ejs") %>

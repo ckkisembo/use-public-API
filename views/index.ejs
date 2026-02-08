@@ -1,0 +1,137 @@
+<%- include("partials/header.ejs") %>
+
+<div class="container">
+    <div class="px-4 py-3 my-3 text-center">
+        <h1 class="display-5 fw-bold text-body-emphasis">Using the REST COUNTRIES restful API</h1>
+        <div class="col-lg-10 mx-auto">
+            <div class="container px-5">
+                <h2 class="container-fluid border rounded-3 my-4">Country Specific Option</h2>
+                <p class="lead mb-4"> Are you planning to travel whether for leisure, study and/or work? </p>
+                <p class="lead mb-4"> If you have the name of the country or capital city or the ISO 3166-1 alpha-3 three-letter country code or all of the above and would like to find out more information</p>
+                <p class="lead mb-4"> The rest country API is a one stop information center that collates basic data from which you can retrieve more information about any country.</p>
+                <p class="lead mb-4"> Submit your entries in the form below and this application will retrieve and display the basic data based on your entry.</p>
+            </div>        
+        </div>            
+    </div>   
+    
+    <div class="overflow-hidden">
+        <div class="container px-5">            
+            <% if (locals.showTable && locals.country ) { %>
+                <h3 class="text-center border rounded-3 my-3">Summary of Findings</h3>
+                <div class="table-responsive" style="max-height: 600px; overflow-y: auto;">
+                    <table class="table table-stripped">
+                        <thead>
+                            <tr>
+                                <th scope="col">Field</th>                        
+                                <th scope="col">Retrieved Information</th>                    
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="table-primary">
+                                <th scope="row">COUNTRY</th>
+                                <td> <%= country.name.common, country.name.official%> </td>                                               
+                            </tr>
+                            <tr class="table-secondary">
+                                <th scope="row">CAPITAL CITY</th>
+                                <td><%= country.capital %></td>                                           
+                            </tr>
+                            <tr class="table-success">
+                                <th scope="row">ALPHA3CODE</th>
+                                <td><%= country.cca3 %></td>                                            
+                            </tr>
+                            <tr class="table-danger">
+                                <th scope="row">POPULATION, No.</th>                        
+                                <td><%= country.population %></td>                    
+                            </tr>
+                            <tr class="table-warning">
+                                <th scope="row">AREA, sq.km</th>                        
+                                <td><%= country.area %></td>                    
+                            </tr>
+                            <tr class="table-info">
+                                <th scope="row">SUB-REGION</th>                        
+                                <td><%= country.subregion %></td>                    
+                            </tr>
+                            <tr class="table-light">
+                                <th scope="row">REGION</th>                        
+                                <td><%= country.region %></td>                    
+                            </tr>
+                            <tr class="table-danger">
+                                <th scope="row">TIMEZONE</th>                        
+                                <td><%= country.timezones %></td>                    
+                            </tr>
+                            <tr class="table-primary">
+                                <th scope="row">COORDINATES</th>                        
+                                <td>
+                                    <% if (country.latlng) { %>
+                                        <%= country.latlng[0] %>° <%= country.latlng[0] >= 0 ? 'N' : 'S' %>, 
+                                        <%= country.latlng[1] %>° <%= country.latlng[1] >= 0 ? 'E' : 'W' %>
+                                    <% } else { %>
+                                        N/A
+                                    <% } %>                            
+                                </td>                    
+                            </tr>
+                            <tr class="table-warning">
+                                <th scope="row">CURRENCIES</th>                        
+                                <td>
+                                    <% 
+                                        const currencyArray = [];
+                                        Object.values(country.currencies).forEach(curr => {
+                                            currencyArray.push(`${curr.name} (${curr.symbol})`);
+                                        });
+                                    %>
+                                    <%= currencyArray.join(', ') %>                        
+                                </td>                    
+                            </tr>
+                            <tr class="table-dark">
+                                <th scope="row">LANGUAGES</th>                          
+                                <td>
+                                    <% if (country.languages) { %>
+                                        <%= Object.values(country.languages).join(', ') %>                                       
+                                    <% } else { %>
+                                        N/A   
+                                    <% } %>                                                        
+                                </td>                                              
+                            </tr>
+                            <tr class="table-primary">
+                                <th scope="row">Link to Google Maps</th>                          
+                                <td> 
+                                    <% if (country.maps && country.maps.googleMaps) { %>
+                                        <a href="<%= country.maps.googleMaps %>" target="_blank" class="btn btn-sm btn-primary">View on Google Maps</a>
+                                    <% } else { %>
+                                        Not Available
+                                    <% } %>                          
+                                    <% if (country.maps && country.maps.googleMaps) { %>
+                                        <a href="<%= country.maps.googleMaps %>" target="_blank" class="btn btn-sm btn-primary">View on Google Maps</a>
+                                    <% } else { %>
+                                        maps exists: <%= country.maps ? 'YES' : 'NO' %><br>
+                                        maps value: <%= JSON.stringify(country.maps) %><br>
+                                        googleMaps: <%= country.maps && country.maps.googleMaps ? country.maps.googleMaps : 'NOT FOUND' %>
+                                    <% } %>
+                                </td>                                              
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="mt-4 mb-5">
+                        <a href="/" class="btn btn-primary">Refresh</a>
+                    </div> 
+                </div>                        
+            <% } else { %>
+                <form action="/" method="POST">
+                    <fieldset>
+                        <h3 class="text-center border rounded-3 my-3">Search for Country</h3>
+                        <div class="mb-2">
+                            <label for="search" class="form-label lead">Enter either a Country Name, Capital City or Country Code:</label>
+                            <input type="text" id="search" class="form-control" name="search" placeholder="e.g. UGANDA, Kampala, UGA" required> <br>                            
+                        </div>                                        
+                        <input type="submit" class="btn btn-primary my-3" value="Submit">
+                    </fieldset>        
+                </form>
+            <% } %>   
+            <% if (locals.error) { %>
+                <div class="alert alert-danger mt-3"><%= error %></div>
+            <% } %>     
+        </div>        
+    </div>    
+</div>    
+
+<%- include("partials/footer.ejs") %>
